@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bebek Takip" />
+  <meta name="theme-color" content="#0b0f17" />
+  <title>Bebek Beslenme & Bez Takip</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #141b29;
+      --surface-2: #1c2538;
+      --border: #27334d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --breast: #38bdf8;
+      --breast-bg: rgba(56, 189, 248, 0.14);
+      --formula: #fbbf24;
+      --formula-bg: rgba(251, 191, 36, 0.14);
+      --pee: #34d399;
+      --poop: #fb923c;
+      --both: #c084fc;
+      --danger: #f87171;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 28px);
+      max-width: 520px;
+      margin-inline: auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .backup-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Sonraki Beslenme Kartları */
+    .next-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .next-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .next-card.breast { border-top: 3px solid var(--breast); }
+    .next-card.formula { border-top: 3px solid var(--formula); }
+
+    .next-card.due {
+      border-color: var(--danger);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.3);
+    }
+
+    .next-label {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-bottom: 4px;
+    }
+
+    .next-time {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 4px 0;
+    }
+
+    .next-card.breast .next-time { color: var(--breast); }
+    .next-card.formula .next-time { color: var(--formula); }
+
+    .next-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      min-height: 1.1em;
+    }
+
+    /* Hızlı Kayıt Butonları */
+    .section-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin: 14px 0 8px;
+    }
+
+    .action-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .action-grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .act-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 14px 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: transform 0.08s ease;
+    }
+
+    .act-btn:active { transform: scale(0.97); }
+    .act-btn span.hint { font-size: 0.74rem; font-weight: 500; color: var(--muted); }
+    .act-btn.breast { background: var(--breast-bg); border-color: rgba(56, 189, 248, 0.35); color: var(--breast); }
+    .act-btn.formula { background: var(--formula-bg); border-color: rgba(251, 191, 36, 0.35); color: var(--formula); }
+    .act-btn.pee { border-color: rgba(52, 211, 153, 0.35); color: var(--pee); }
+    .act-btn.poop { border-color: rgba(251, 146, 60, 0.35); color: var(--poop); }
+    .act-btn.both { border-color: rgba(192, 132, 252, 0.35); color: var(--both); }
+
+    /* Günlük Özet */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-top: 16px;
+    }
+
+    .date-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .date-bar input[type="date"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .today-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .stat-val {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .diaper-breakdown {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Kayıt Listesi */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .log-time {
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: var(--surface-2);
+      padding: 6px 8px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .log-info {
+      min-width: 0;
+    }
+
+    .log-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--formula);
+      font-weight: 700;
+    }
+
+    .log-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .log-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 0.76rem;
+      cursor: pointer;
+    }
+
+    .icon-btn.del { color: var(--danger); }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      padding: 24px 12px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    /* Alt Modal (Bottom Sheet) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-sheet {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 22px 22px 0 0;
+      width: 100%;
+      max-width: 520px;
+      padding: 18px 18px calc(env(safe-area-inset-bottom) + 20px);
+      animation: slideUp 0.18s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(30px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h2 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    input[type="time"], input[type="number"], input[type="text"], select {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 11px 12px;
+      font-size: 1rem;
+    }
+
+    .ml-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ml-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--formula);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .save-btn {
+      width: 100%;
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .backup-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .version-tag {
+      text-align: center;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 18px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Bebek Takip</h1>
+    <button class="backup-btn" onclick="openBackupModal()">Yedek / Veri</button>
+  </header>
+
+  <!-- Sonraki Beslenme Saatleri -->
+  <section class="next-grid">
+    <div class="next-card breast" id="nextBreastCard">
+      <div class="next-label">Sonraki Emzirme (+2s)</div>
+      <div class="next-time" id="nextBreastTime">--:--</div>
+      <div class="next-sub" id="nextBreastSub">Henüz kayıt yok</div>
+    </div>
+    <div class="next-card formula" id="nextFormulaCard">
+      <div class="next-label">Sonraki Mama (+3s)</div>
+      <div class="next-time" id="nextFormulaTime">--:--</div>
+      <div class="next-sub" id="nextFormulaSub">Henüz kayıt yok</div>
+    </div>
+  </section>
+
+  <!-- Hızlı Kayıt Butonları -->
+  <div class="section-title">Beslenme Ekle</div>
+  <div class="action-grid-2">
+    <button class="act-btn breast" onclick="openEntryModal('breast')">
+      Emzirme
+      <span class="hint">+2 saat sonrası</span>
+    </button>
+    <button class="act-btn formula" onclick="openEntryModal('formula')">
+      Mama
+      <span class="hint">+3 saat sonrası</span>
+    </button>
+  </div>
+
+  <div class="section-title">Bez Değişimi Ekle</div>
+  <div class="action-grid-3">
+    <button class="act-btn pee" onclick="openEntryModal('pee')">
+      Çiş
+    </button>
+    <button class="act-btn poop" onclick="openEntryModal('poop')">
+      Kaka
+    </button>
+    <button class="act-btn both" onclick="openEntryModal('both')">
+      Çiş + Kaka
+    </button>
+  </div>
+
+  <!-- Günlük Özet -->
+  <section class="summary-card">
+    <div class="date-bar">
+      <input type="date" id="filterDate" onchange="render()" />
+      <button class="today-chip" onclick="setToday()">Bugüne Dön</button>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-val" style="color: var(--breast)" id="sumBreast">0</div>
+        <div class="stat-lbl">Emzirme</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color: var(--formula)" id="sumFormula">0</div>
+        <div class="stat-lbl" id="sumFormulaMl">Mama (0 ml)</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" style="color: var(--pee)" id="sumDiaper">0</div>
+        <div class="stat-lbl">Toplam Bez</div>
+      </div>
+    </div>
+    <div class="diaper-breakdown">
+      <span>Çiş: <strong id="sumPee" style="color:var(--text)">0</strong></span>
+      <span>Kaka: <strong id="sumPoop" style="color:var(--text)">0</strong></span>
+      <span>Çiş + Kaka: <strong id="sumBoth" style="color:var(--text)">0</strong></span>
+    </div>
+  </section>
+
+  <!-- Kayıt Listesi -->
+  <div class="section-title">Kayıt Geçmişi</div>
+  <div class="log-list" id="logList"></div>
+
+  <div class="version-tag">Sürüm 1.0 • Veriler cihaz hafızasında saklanır</div>
+
+  <!-- Kayıt Ekleme / Düzenleme Modalı -->
+  <div class="modal-backdrop" id="entryModal" onclick="closeOnBackdrop(event, 'entryModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modalTitle">Yeni Kayıt</h2>
+        <button class="icon-btn" onclick="closeModal('entryModal')">Kapat</button>
+      </div>
+
+      <input type="hidden" id="editId" />
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>İşlem Türü</label>
+          <select id="entryType" onchange="toggleMlField()">
+            <option value="breast">Emzirme (+2 saat)</option>
+            <option value="formula">Mama (+3 saat)</option>
+            <option value="pee">Bez: Çiş</option>
+            <option value="poop">Bez: Kaka</option>
+            <option value="both">Bez: Çiş + Kaka</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Saat / Dakika</label>
+          <input type="time" id="entryTime" required />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Tarih</label>
+        <input type="date" id="entryDate" required />
+      </div>
+
+      <div class="form-group" id="mlGroup" style="display:none;">
+        <label>Mama Miktarı (cc / ml)</label>
+        <input type="number" id="entryMl" inputmode="numeric" placeholder="Örn: 60" min="0" max="500" />
+        <div class="ml-chips">
+          <button type="button" class="ml-chip" onclick="setMl(30)">30 ml</button>
+          <button type="button" class="ml-chip" onclick="setMl(60)">60 ml</button>
+          <button type="button" class="ml-chip" onclick="setMl(90)">90 ml</button>
+          <button type="button" class="ml-chip" onclick="setMl(120)">120 ml</button>
+          <button type="button" class="ml-chip" onclick="setMl(150)">150 ml</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Kısa Not (İsteğe Bağlı)</label>
+        <input type="text" id="entryNote" placeholder="Örn: Sağ meme 15 dk, gaz damlası..." maxlength="100" />
+      </div>
+
+      <button class="save-btn" onclick="saveEntry()">Kaydet</button>
+    </div>
+  </div>
+
+  <!-- Yedekleme Modalı -->
+  <div class="modal-backdrop" id="backupModal" onclick="closeOnBackdrop(event, 'backupModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>Veri Yedekleme & Geri Yükleme</h2>
+        <button class="icon-btn" onclick="closeModal('backupModal')">Kapat</button>
+      </div>
+      <p style="font-size:0.84rem; color:var(--muted); margin-top:0; line-height:1.45;">
+        Kayıtlarınız telefonunuzun yerel hafızasında saklanır. Telefon değişikliği veya güvenlik amacıyla yedeğinizi JSON dosyası olarak indirebilirsiniz.
+      </p>
+      <div class="backup-actions">
+        <button class="secondary-btn" onclick="exportJSON()">Yedeği İndir (JSON)</button>
+        <label class="secondary-btn" style="display:block;">
+          Yedekten Geri Yükle (JSON Seç)
+          <input type="file" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'bebek_takip_kayitlar_v1';
+
+    const TYPE_LABELS = {
+      breast: { name: 'Emzirme', color: 'var(--breast)' },
+      formula: { name: 'Mama', color: 'var(--formula)' },
+      pee: { name: 'Bez: Çiş', color: 'var(--pee)' },
+      poop: { name: 'Bez: Kaka', color: 'var(--poop)' },
+      both: { name: 'Bez: Çiş + Kaka', color: 'var(--both)' }
+    };
+
+    function getRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecords(records) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    }
+
+    function getTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getNowTimeStr() {
+      const now = new Date();
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function setToday() {
+      document.getElementById('filterDate').value = getTodayStr();
+      render();
+    }
+
+    function openEntryModal(type, recordId = null) {
+      document.getElementById('editId').value = recordId || '';
+      const modalTitle = document.getElementById('modalTitle');
+
+      if (recordId) {
+        const rec = getRecords().find(r => r.id === recordId);
+        if (!rec) return;
+        modalTitle.textContent = 'Kaydı Düzenle';
+        document.getElementById('entryType').value = rec.type;
+        document.getElementById('entryDate').value = rec.date;
+        document.getElementById('entryTime').value = rec.time;
+        document.getElementById('entryMl').value = rec.ml || '';
+        document.getElementById('entryNote').value = rec.note || '';
+      } else {
+        modalTitle.textContent = `${TYPE_LABELS[type].name} Kaydı`;
+        document.getElementById('entryType').value = type;
+        document.getElementById('entryDate').value = getTodayStr();
+        document.getElementById('entryTime').value = getNowTimeStr();
+        document.getElementById('entryMl').value = '';
+        document.getElementById('entryNote').value = '';
+      }
+
+      toggleMlField();
+      document.getElementById('entryModal').classList.add('open');
+    }
+
+    function toggleMlField() {
+      const type = document.getElementById('entryType').value;
+      document.getElementById('mlGroup').style.display = type === 'formula' ? 'block' : 'none';
+    }
+
+    function setMl(val) {
+      document.getElementById('entryMl').value = val;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function closeOnBackdrop(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function saveEntry() {
+      const id = document.getElementById('editId').value;
+      const type = document.getElementById('entryType').value;
+      const date = document.getElementById('entryDate').value;
+      const time = document.getElementById('entryTime').value;
+      const mlRaw = document.getElementById('entryMl').value;
+      const note = document.getElementById('entryNote').value.trim();
+
+      if (!date || !time) return;
+
+      const records = getRecords();
+      const timestamp = new Date(`${date}T${time}:00`).getTime();
+      const ml = type === 'formula' && mlRaw ? Number(mlRaw) : null;
+
+      if (id) {
+        const idx = records.findIndex(r => r.id === id);
+        if (idx !== -1) {
+          records[idx] = { ...records[idx], type, date, time, timestamp, ml, note };
+        }
+      } else {
+        records.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          type,
+          date,
+          time,
+          timestamp,
+          ml,
+          note
+        });
+      }
+
+      saveRecords(records);
+      document.getElementById('filterDate').value = date;
+      closeModal('entryModal');
+      render();
+    }
+
+    function deleteRecord(id) {
+      if (!confirm('Bu kaydı silmek istediğinize emin misiniz?')) return;
+      const records = getRecords().filter(r => r.id !== id);
+      saveRecords(records);
+      render();
+    }
+
+    function formatTimeFromDate(d) {
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function updateNextCards(records) {
+      const now = Date.now();
+
+      const updateOne = (type, addHours, timeElId, subElId, cardId) => {
+        const matching = records
+          .filter(r => r.type === type)
+          .sort((a, b) => b.timestamp - a.timestamp);
+
+        const timeEl = document.getElementById(timeElId);
+        const subEl = document.getElementById(subElId);
+        const cardEl = document.getElementById(cardId);
+
+        if (matching.length === 0) {
+          timeEl.textContent = '--:--';
+          subEl.textContent = 'Henüz kayıt yok';
+          cardEl.classList.remove('due');
+          return;
+        }
+
+        const latest = matching[0];
+        const nextMs = latest.timestamp + addHours * 3600 * 1000;
+        const nextDate = new Date(nextMs);
+        timeEl.textContent = formatTimeFromDate(nextDate);
+
+        const diffMin = Math.round((nextMs - now) / 60000);
+        if (diffMin > 0) {
+          const h = Math.floor(diffMin / 60);
+          const m = diffMin % 60;
+          subEl.textContent = h > 0 ? `Kalan: ${h} sa ${m} dk` : `Kalan: ${m} dk`;
+          cardEl.classList.remove('due');
+        } else if (diffMin === 0) {
+          subEl.textContent = 'Vakti geldi!';
+          cardEl.classList.add('due');
+        } else {
+          const passed = Math.abs(diffMin);
+          const h = Math.floor(passed / 60);
+          const m = passed % 60;
+          subEl.textContent = h > 0 ? `${h} sa ${m} dk geçti` : `${m} dk geçti`;
+          cardEl.classList.add('due');
+        }
+      };
+
+      updateOne('breast', 2, 'nextBreastTime', 'nextBreastSub', 'nextBreastCard');
+      updateOne('formula', 3, 'nextFormulaTime', 'nextFormulaSub', 'nextFormulaCard');
+    }
+
+    function render() {
+      const records = getRecords();
+      updateNextCards(records);
+
+      const selectedDate = document.getElementById('filterDate').value || getTodayStr();
+      const dayRecords = records
+        .filter(r => r.date === selectedDate)
+        .sort((a, b) => b.timestamp - a.timestamp);
+
+      // Özet Hesapla
+      let breastCount = 0, formulaCount = 0, formulaMl = 0;
+      let peeCount = 0, poopCount = 0, bothCount = 0;
+
+      for (const r of dayRecords) {
+        if (r.type === 'breast') breastCount++;
+        else if (r.type === 'formula') {
+          formulaCount++;
+          if (r.ml) formulaMl += r.ml;
+        } else if (r.type === 'pee') peeCount++;
+        else if (r.type === 'poop') poopCount++;
+        else if (r.type === 'both') bothCount++;
+      }
+
+      document.getElementById('sumBreast').textContent = breastCount;
+      document.getElementById('sumFormula').textContent = formulaCount;
+      document.getElementById('sumFormulaMl').textContent = `Mama (${formulaMl} ml)`;
+      document.getElementById('sumDiaper').textContent = peeCount + poopCount + bothCount;
+      document.getElementById('sumPee').textContent = peeCount;
+      document.getElementById('sumPoop').textContent = poopCount;
+      document.getElementById('sumBoth').textContent = bothCount;
+
+      // Liste Çiz
+      const listEl = document.getElementById('logList');
+      if (dayRecords.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">Bu tarih için henüz kayıt bulunmuyor.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = dayRecords.map(r => {
+        const meta = TYPE_LABELS[r.type] || { name: r.type, color: 'var(--text)' };
+        const mlBadge = r.ml ? `<span class="badge">${r.ml} ml</span>` : '';
+        const noteHtml = r.note ? `<div class="log-note">${escapeHtml(r.note)}</div>` : '';
+
+        return `
+          <div class="log-item">
+            <div class="log-left">
+              <div class="log-time">${r.time}</div>
+              <div class="log-info">
+                <div class="log-title" style="color:${meta.color}">
+                  ${meta.name} ${mlBadge}
+                </div>
+                ${noteHtml}
+              </div>
+            </div>
+            <div class="log-actions">
+              <button class="icon-btn" onclick="openEntryModal('${r.type}', '${r.id}')">Düzenle</button>
+              <button class="icon-btn del" onclick="deleteRecord('${r.id}')">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // Yedekleme İşlemleri
+    function openBackupModal() {
+      document.getElementById('backupModal').classList.add('open');
+    }
+
+    function exportJSON() {
+      const data = JSON.stringify(getRecords(), null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `bebek-takip-yedek-${getTodayStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Geçersiz format');
+          if (confirm(`${parsed.length} adet kayıt mevcut verilerin üzerine yazılacak. Onaylıyor musunuz?`)) {
+            saveRecords(parsed);
+            closeModal('backupModal');
+            render();
+          }
+        } catch {
+          alert('Seçilen dosya geçerli bir yedek dosyası değil.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    // Başlangıç
+    document.getElementById('filterDate').value = getTodayStr();
+    render();
+    setInterval(() => updateNextCards(getRecords()), 30000);
+  </script>
+</body>
+</html>
